@@ -1,11 +1,12 @@
 # Weather-Aware Truck Routing: frontend
 
-React + TypeScript app for comparing truck routes by weather exposure, travel time and load. It runs
-on a deterministic demo adapter by default, or on the Django API in `backend/`.
+React + TypeScript app for comparing truck routes by weather exposure, travel time and load. In
+development it runs on a deterministic demo adapter by default, or on the Django API in `backend/`.
+Production builds use the API by default.
 
 ## Run it
 
-Requires Node 22.22 or newer.
+Requires Node 22 (22.22 or newer).
 
 ```bash
 npm install
@@ -26,12 +27,12 @@ When hosting `dist/`, send unknown paths to `index.html` so that `/history` work
 
 ## Configuration
 
-| Variable              | Default                 | Meaning                                    |
-| --------------------- | ----------------------- | ------------------------------------------ |
-| `VITE_USE_MOCK_API`   | `true`                  | `true` demo adapter, `false` real HTTP API |
-| `VITE_API_BASE_URL`   | `http://localhost:8001` | Django origin; empty for same origin       |
-| `VITE_API_TIMEOUT_MS` | `20000`                 | Request timeout                            |
-| `VITE_MAP_STYLE_URL`  | OpenFreeMap Positron    | MapLibre style JSON                        |
+| Variable              | Development default     | Production default   | Meaning                                    |
+| --------------------- | ----------------------- | -------------------- | ------------------------------------------ |
+| `VITE_USE_MOCK_API`   | `true`                  | `false`              | `true` demo adapter, `false` real HTTP API |
+| `VITE_API_BASE_URL`   | `http://localhost:8001` | empty (same origin)  | Django origin                              |
+| `VITE_API_TIMEOUT_MS` | `180000`                | `180000`             | Request timeout                            |
+| `VITE_MAP_STYLE_URL`  | OpenFreeMap Positron    | OpenFreeMap Positron | MapLibre style JSON                        |
 
 Vite reads these at build time. Restart the dev server after changing them.
 
@@ -83,6 +84,19 @@ VITE_USE_MOCK_API=false
 VITE_API_BASE_URL=http://localhost:8001
 VITE_API_TIMEOUT_MS=180000
 ```
+
+## Deploy to Vercel
+
+Deploy the API first (see `backend/README.md`), then:
+
+1. **Add New > Project**, import the same repository and set **Root Directory** to `frontend`. Vercel
+   detects Vite; `vercel.json` handles reloads on `/history`.
+2. Set `VITE_API_BASE_URL=https://<backend>.vercel.app`. The build stops with an error without it.
+   For a demo with sample data only, set `VITE_USE_MOCK_API=true` instead.
+3. Deploy, then add this site's URL to `CORS_ALLOWED_ORIGINS` in the API project and redeploy the API.
+
+Use the production URL. Preview deployments have their own URLs, which the API's CORS list rejects
+unless you add them.
 
 ## Map provider
 

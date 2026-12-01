@@ -11,15 +11,25 @@ export interface AppConfig {
   mapStyleUrl: string;
 }
 
-export function readConfig(env: Record<string, string | undefined>): AppConfig {
+/**
+ * Development defaults to the demo adapter. Production builds default to the real API on the same
+ * origin, so a missing variable can never ship sample data or call localhost.
+ */
+export function readConfig(
+  env: Record<string, string | undefined>,
+  isProduction = false,
+): AppConfig {
   const timeout = Number(env["VITE_API_TIMEOUT_MS"]);
+  const defaultBaseUrl = isProduction ? "" : "http://localhost:8001";
   return {
-    apiBaseUrl: (env["VITE_API_BASE_URL"] ?? "http://localhost:8001").replace(/\/+$/, ""),
-    // No backend exists yet, so the demo adapter is the default until explicitly disabled.
-    useMockApi: readBool(env["VITE_USE_MOCK_API"], true),
-    apiTimeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 20000,
+    apiBaseUrl: (env["VITE_API_BASE_URL"] ?? defaultBaseUrl).replace(/\/+$/, ""),
+    useMockApi: readBool(env["VITE_USE_MOCK_API"], !isProduction),
+    apiTimeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : 180_000,
     mapStyleUrl: env["VITE_MAP_STYLE_URL"] || "https://tiles.openfreemap.org/styles/positron",
   };
 }
 
-export const config: AppConfig = readConfig(import.meta.env as Record<string, string | undefined>);
+export const config: AppConfig = readConfig(
+  import.meta.env as Record<string, string | undefined>,
+  import.meta.env.PROD,
+);

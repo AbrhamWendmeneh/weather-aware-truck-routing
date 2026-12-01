@@ -24,10 +24,20 @@ describe("adapter selection", () => {
     expect(service.demo).toBeUndefined();
   });
 
+  it("uses the real API on the same origin by default in production", async () => {
+    const cfg = readConfig({}, true);
+    expect(cfg).toMatchObject({ useMockApi: false, apiBaseUrl: "" });
+    expect((await createRouteService(cfg)).mode).toBe("http");
+  });
+
+  it("keeps the demo adapter available in production when asked for", () => {
+    expect(readConfig({ VITE_USE_MOCK_API: "true" }, true).useMockApi).toBe(true);
+  });
+
   it("normalizes configuration", () => {
     const cfg = readConfig({ VITE_API_BASE_URL: "https://x.test//", VITE_API_TIMEOUT_MS: "nope" });
     expect(cfg.apiBaseUrl).toBe("https://x.test");
-    expect(cfg.apiTimeoutMs).toBe(20_000);
+    expect(cfg.apiTimeoutMs).toBe(180_000);
   });
 });
 
